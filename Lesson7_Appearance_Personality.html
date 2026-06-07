@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 7 — Appearance & Personality</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --rose:#e11d48; --rose-l:#ffe4e6;
+  --violet:#7c3aed; --violet-l:#ede9fe;
+  --amber:#d97706; --amber-l:#fef3c7;
+  --teal:#0d9488; --teal-l:#ccfbf1;
+  --sky:#0284c7; --sky-l:#e0f2fe;
+  --green:#16a34a; --green-l:#dcfce7;
+  --red:#dc2626; --red-l:#fee2e2;
+  --ink:#1c1917; --muted:#78716c;
+  --border:#e7e5e4; --bg:#fafaf9; --card:#fff;
+  --radius:18px; --shadow:0 8px 32px rgba(0,0,0,.09);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+h1,h2,h3,.display{font-family:'Playfair Display',serif}
+
+/* ── HERO ── */
+.hero{background:linear-gradient(135deg,#1c1917 0%,#44403c 40%,#78350f 100%);color:#fff;padding:56px 24px 44px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.02) 0,rgba(255,255,255,.02) 1px,transparent 0,transparent 50%) 0 0/20px 20px}
+.hero-badge{display:inline-block;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:5px 18px;border-radius:100px;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:18px}
+.hero h1{font-size:clamp(30px,6vw,56px);line-height:1.1;margin-bottom:10px;background:linear-gradient(135deg,#fef3c7,#fbbf24,#f87171);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{font-size:15px;opacity:.75;margin-bottom:22px}
+.hero-pills{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.hero-pills span{background:rgba(255,255,255,.1);border-radius:100px;padding:6px 16px;font-size:13px;font-weight:600}
+.objectives{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:16px 22px;margin-top:22px;text-align:left;max-width:480px;margin-left:auto;margin-right:auto;font-size:13px;opacity:.9;line-height:2}
+
+/* ── NAV ── */
+.nav{background:#fff;border-bottom:2px solid var(--border);position:sticky;top:0;z-index:100;display:flex;overflow-x:auto;scrollbar-width:none;padding:0 16px}
+.nav::-webkit-scrollbar{display:none}
+.nav-btn{padding:14px 18px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;background:none;border:none;border-bottom:3px solid transparent;color:var(--muted);cursor:pointer;white-space:nowrap;transition:all .2s}
+.nav-btn:hover{color:var(--rose)}
+.nav-btn.active{color:var(--rose);border-bottom-color:var(--rose)}
+
+/* ── SECTIONS ── */
+.section{display:none;padding:32px 20px;max-width:980px;margin:0 auto}
+.section.active{display:block}
+.sec-title{font-size:22px;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.sec-sub{color:var(--muted);font-size:14px;margin-bottom:24px}
+
+/* ── CARD ── */
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;margin-bottom:20px;border:1px solid var(--border)}
+
+/* ════════════════════════════════════
+   WARM-UP: CELEBRITY DESCRIBE GAME
+════════════════════════════════════ */
+.celeb-game{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:20px}
+.celeb-card{border-radius:16px;overflow:hidden;border:3px solid var(--border);background:#fff;cursor:pointer;transition:all .25s;position:relative}
+.celeb-card:hover{border-color:var(--rose);transform:translateY(-4px);box-shadow:0 12px 32px rgba(225,29,72,.15)}
+.celeb-card.revealed{border-color:var(--violet)}
+.celeb-img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;display:block;filter:none;transition:filter .4s}
+.celeb-card:not(.revealed) .celeb-img{filter:blur(18px) brightness(.7) saturate(.3)}
+.celeb-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;pointer-events:none;transition:opacity .3s}
+.celeb-card.revealed .celeb-overlay{opacity:0}
+.celeb-overlay .tap-hint{background:rgba(0,0,0,.6);color:#fff;font-size:13px;font-weight:700;padding:8px 18px;border-radius:100px;backdrop-filter:blur(4px)}
+.celeb-footer{padding:12px 14px;background:white}
+.celeb-name{font-size:14px;font-weight:700;margin-bottom:4px;opacity:0;transition:opacity .3s}
+.celeb-card.revealed .celeb-name{opacity:1}
+.celeb-nationality{font-size:12px;color:var(--muted)}
+
+.describe-prompts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:16px}
+.prompt-chip{background:var(--violet-l);border:1.5px solid #c4b5fd;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600;color:var(--violet)}
+.prompt-chip span{display:block;font-size:11px;font-weight:500;color:#7c3aed;margin-top:2px;opacity:.7}
+
+/* VOCAB FLASHCARDS */
+.vfc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:14px;margin-bottom:16px}
+.vfc{height:175px;perspective:800px;cursor:pointer}
+.vfc-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .5s}
+.vfc.flipped .vfc-inner{transform:rotateY(180deg)}
+.vfc-front,.vfc-back{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;text-align:center}
+.vfc-front{background:linear-gradient(135deg,#fdf4ff,#ffe4e6);border:2px solid #fbcfe8}
+.vfc-front .ve{font-size:34px;margin-bottom:7px}
+.vfc-front .vw{font-size:14px;font-weight:800;color:var(--rose)}
+.vfc-front .vp{font-size:11px;color:var(--violet);margin-top:3px}
+.vfc-back{background:linear-gradient(135deg,#7c3aed,#e11d48);color:#fff;transform:rotateY(180deg)}
+.vfc-back .vm{font-size:13px;font-weight:800;margin-bottom:5px}
+.vfc-back .vex{font-size:11px;opacity:.85;line-height:1.5}
+
+/* VOCAB TABLE */
+.vtable{width:100%;border-collapse:collapse;font-size:13px}
+.vtable th{background:var(--rose);color:#fff;padding:11px 14px;text-align:left;font-size:12px;font-weight:700}
+.vtable th:first-child{border-radius:10px 0 0 0}
+.vtable th:last-child{border-radius:0 10px 0 0}
+.vtable td{padding:10px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+.vtable tr:nth-child(even) td{background:#fafaf9}
+.vtable tr:hover td{background:var(--rose-l)}
+.wrd{font-weight:800;color:var(--rose)}
+.pron{color:var(--violet);font-size:11px}
+.tbadge{display:inline-block;padding:2px 9px;border-radius:100px;font-size:10px;font-weight:700;text-transform:uppercase}
+.t-adj{background:#ffe4e6;color:#be123c}
+.t-noun{background:var(--violet-l);color:var(--violet)}
+.t-phrase{background:var(--amber-l);color:var(--amber)}
+.search-bar{margin-bottom:14px}
+.search-bar input{width:100%;padding:10px 16px;border:2px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color .2s}
+.search-bar input:focus{border-color:var(--rose)}
+
+/* PART TABS */
+.part-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.part-tab{padding:8px 18px;border-radius:100px;border:2px solid var(--border);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;background:#fff;color:var(--muted);transition:all .2s}
+.part-tab.active{background:var(--rose);border-color:var(--rose);color:#fff}
+.part-panel{display:none}
+.part-panel.active{display:block}
+
+/* ACT TABS */
+.act-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px}
+.act-tab{padding:7px 16px;border-radius:100px;border:2px solid var(--border);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer;background:#fff;color:var(--muted);transition:all .2s}
+.act-tab.active{background:var(--violet);border-color:var(--violet);color:#fff}
+.act-panel{display:none}
+.act-panel.active{display:block}
+
+/* FILL */
+.fill-s{font-size:15px;line-height:2.5;padding:14px 18px;background:#fafaf9;border-radius:12px;border-left:4px solid var(--rose);margin-bottom:12px}
+.blank{display:inline-block;border:none;border-bottom:2px solid var(--rose);background:transparent;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;color:var(--rose);width:130px;padding:2px 4px;outline:none;text-align:center;transition:all .2s}
+.blank.ok{border-bottom-color:var(--green);color:var(--green)}
+.blank.bad{border-bottom-color:var(--red);color:var(--red)}
+
+/* MATCH */
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:580px){.match-grid{grid-template-columns:1fr}}
+.match-col h4{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px}
+.match-item{padding:9px 14px;border-radius:10px;border:2px solid var(--border);cursor:pointer;font-size:13px;font-weight:600;background:#fff;margin-bottom:8px;transition:all .2s;user-select:none}
+.match-item:hover{border-color:var(--rose);background:var(--rose-l)}
+.match-item.selected{border-color:var(--amber);background:var(--amber-l)}
+.match-item.correct{border-color:var(--green);background:var(--green-l);color:var(--green);pointer-events:none}
+.match-item.wrong{border-color:var(--red);background:var(--red-l);animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* SORT */
+.word-bank{display:flex;flex-wrap:wrap;gap:7px;padding:12px;background:#f5f5f4;border-radius:10px;min-height:48px;margin-bottom:10px}
+.wchip{padding:5px 12px;background:#fff;border:2px solid var(--border);border-radius:100px;font-size:13px;font-weight:700;cursor:pointer;user-select:none;transition:all .2s}
+.wchip:hover{border-color:var(--rose);background:var(--rose-l)}
+.wchip.used{opacity:.3;pointer-events:none}
+.sort-tgt{min-height:44px;border:2px dashed var(--border);border-radius:10px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#fff}
+.placed{padding:4px 12px;background:var(--violet-l);color:var(--violet);border-radius:100px;font-size:13px;font-weight:700;cursor:pointer}
+
+/* SELECT */
+.isel{border:2px solid var(--rose);border-radius:8px;padding:3px 8px;font-family:'DM Sans',sans-serif;font-weight:700;font-size:14px;outline:none;color:var(--rose);background:var(--rose-l);cursor:pointer}
+.isel.ok{border-color:var(--green);background:var(--green-l);color:var(--green)}
+.isel.bad{border-color:var(--red);background:var(--red-l);color:var(--red)}
+
+/* QUIZ */
+.quiz-item{margin-bottom:18px}
+.quiz-q{font-size:14px;font-weight:700;margin-bottom:9px}
+.quiz-opts{display:flex;flex-direction:column;gap:7px}
+.quiz-opt{padding:9px 14px;border:2px solid var(--border);border-radius:10px;cursor:pointer;font-size:13px;font-weight:600;background:#fff;transition:all .2s}
+.quiz-opt:hover:not(.disabled){border-color:var(--rose);background:var(--rose-l)}
+.quiz-opt.correct{border-color:var(--green);background:var(--green-l);color:var(--green)}
+.quiz-opt.incorrect{border-color:var(--red);background:var(--red-l);color:var(--red)}
+.quiz-opt.disabled{pointer-events:none}
+
+/* GRAMMAR */
+.g-box{border-radius:14px;padding:18px 22px;margin-bottom:14px}
+.g-primary{background:linear-gradient(135deg,var(--rose-l),var(--violet-l));border-left:5px solid var(--rose)}
+.g-secondary{background:linear-gradient(135deg,var(--amber-l),var(--teal-l));border-left:5px solid var(--amber)}
+.g-box h3{font-size:15px;font-weight:800;margin-bottom:10px;color:var(--rose)}
+.g-rule{font-size:14px;padding:7px 0;border-bottom:1px solid rgba(225,29,72,.15)}
+.g-rule:last-child{border-bottom:none}
+.g-hl{color:var(--violet);font-weight:800}
+
+/* DIALOGUE BUBBLES */
+.chat{display:flex;flex-direction:column;gap:12px;margin-bottom:20px}
+.bubble{max-width:75%;padding:12px 16px;border-radius:18px;font-size:14px;line-height:1.6}
+.bub-a{background:var(--sky-l);border-bottom-left-radius:3px;align-self:flex-start}
+.bub-b{background:var(--rose-l);border-bottom-right-radius:3px;align-self:flex-end;text-align:right}
+.bub-label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:3px}
+
+/* READING */
+.reading-text{background:#fafaf9;border-radius:12px;padding:20px 24px;font-size:14px;line-height:2;margin-bottom:16px;border-left:5px solid var(--amber)}
+.highlight{background:linear-gradient(135deg,#fef3c7,#fde68a);border-radius:4px;padding:0 3px;font-weight:700;color:var(--amber)}
+
+/* TRUE/FALSE */
+.tf-item{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;background:#fafaf9;border-radius:10px;margin-bottom:8px;font-size:14px;border:2px solid transparent;transition:all .2s}
+.tf-btns{display:flex;gap:8px;flex-shrink:0}
+.tf-btn{padding:5px 14px;border-radius:100px;border:2px solid var(--border);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:800;cursor:pointer;background:#fff;transition:all .2s}
+.tf-btn:hover{background:#f5f5f4}
+.tf-btn.active-t{background:var(--green);border-color:var(--green);color:#fff}
+.tf-btn.active-f{background:var(--red);border-color:var(--red);color:#fff}
+.tf-item.correct{border-color:var(--green);background:var(--green-l)}
+.tf-item.wrong{border-color:var(--red);background:var(--red-l)}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:10px 22px;border-radius:100px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:800;border:none;cursor:pointer;transition:all .2s}
+.btn-rose{background:var(--rose);color:#fff}
+.btn-rose:hover{background:#be123c;transform:translateY(-1px)}
+.btn-ghost{background:#fff;color:var(--ink);border:2px solid var(--border)}
+.btn-ghost:hover{border-color:var(--rose);color:var(--rose)}
+.score-b{display:inline-flex;align-items:center;gap:6px;background:var(--green-l);color:var(--green);padding:7px 18px;border-radius:100px;font-weight:800;font-size:14px;margin:8px 0}
+.result-msg{padding:12px 16px;border-radius:10px;font-weight:700;font-size:14px;margin-top:10px}
+.result-msg.ok{background:var(--green-l);color:var(--green)}
+.result-msg.bad{background:var(--red-l);color:var(--red)}
+.prog-wrap{background:var(--border);border-radius:100px;height:5px;margin-bottom:18px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--rose),var(--violet));border-radius:100px;transition:width .5s}
+
+/* VIDEO */
+.vid-wrap{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:14px;margin-bottom:16px;box-shadow:var(--shadow)}
+.vid-wrap iframe{position:absolute;top:0;left:0;width:100%;height:100%}
+
+/* SPEAKING */
+.speaking-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+.speaking-card{background:linear-gradient(135deg,var(--violet-l),var(--rose-l));border-radius:12px;padding:14px;border:2px solid #fbcfe8}
+.speaking-card h4{font-size:13px;font-weight:800;color:var(--violet);margin-bottom:6px}
+.speaking-card p{font-size:12px;color:var(--muted);line-height:1.6}
+
+/* WORDWALL LINK */
+.ww-link{display:flex;align-items:center;gap:14px;padding:16px 20px;background:linear-gradient(135deg,#fdf4ff,#ffe4e6);border-radius:14px;border:2px solid #fbcfe8;text-decoration:none;transition:all .2s;margin-bottom:10px}
+.ww-link:hover{border-color:var(--rose);transform:translateY(-2px);box-shadow:0 6px 20px rgba(225,29,72,.12)}
+.ww-link .ww-icon{font-size:32px;flex-shrink:0}
+.ww-link .ww-text{flex:1}
+.ww-link .ww-title{font-size:14px;font-weight:800;color:var(--rose)}
+.ww-link .ww-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.ww-link .ww-arrow{font-size:18px;color:var(--rose)}
+
+/* HOMEWORK */
+.hw-section{background:linear-gradient(135deg,#fafaf9,#fdf4ff);border-radius:14px;padding:18px 22px;margin-bottom:18px;border-left:5px solid var(--amber)}
+.hw-section h4{font-size:14px;font-weight:800;color:var(--amber);margin-bottom:10px}
+
+/* CHECKLIST */
+.check-item{display:flex;align-items:center;gap:12px;padding:12px;font-size:14px;font-weight:600;cursor:pointer;border-radius:10px;transition:background .2s}
+.check-item:hover{background:#fafaf9}
+.check-item input{width:20px;height:20px;accent-color:var(--green);cursor:pointer;flex-shrink:0}
+
+@media(max-width:600px){
+  .vfc-grid{grid-template-columns:repeat(2,1fr)}
+  .celeb-game{grid-template-columns:repeat(2,1fr)}
+  .section{padding:20px 14px}
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">📘 Lesson 7 · A1 → A2</div>
+  <h1>Appearance &<br>Personality</h1>
+  <p>Describing how people look & what they're like</p>
+  <div class="hero-pills">
+    <span>⏱ 90 minutes</span>
+    <span>🎯 Listening · Speaking</span>
+    <span>👤 1–2 students</span>
+  </div>
+  <div class="objectives">
+    <strong>🎯 By the end of this lesson, you can…</strong><br>
+    ✅ Describe someone's appearance (height, hair, face…)<br>
+    ✅ Describe personality using adjectives<br>
+    ✅ Ask & answer "What does she look like?"
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <button class="nav-btn active" onclick="showSection('warmup',this)">🔥 Khởi động</button>
+  <button class="nav-btn" onclick="showSection('keylang',this)">📖 Key Language</button>
+  <button class="nav-btn" onclick="showSection('vocab',this)">🗂 Từ mới</button>
+  <button class="nav-btn" onclick="showSection('reading',this)">📄 Reading</button>
+  <button class="nav-btn" onclick="showSection('activities',this)">🎮 Hoạt động</button>
+  <button class="nav-btn" onclick="showSection('speaking',this)">🗣️ Speaking</button>
+  <button class="nav-btn" onclick="showSection('homework',this)">📝 Homework</button>
+</nav>
+
+<!-- ══════════════════ WARMUP ══════════════════ -->
+<section id="warmup" class="section active">
+  <div class="sec-title">🔥 Khởi động — Who is this person?</div>
+  <div class="sec-sub">Nhìn ảnh bị mờ → Nhấn để reveal → Miêu tả người nổi tiếng đó bằng tiếng Anh!</div>
+
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:18px;">
+      <div>
+        <div style="font-size:16px;font-weight:800;margin-bottom:4px;">🕵️ Guess & Describe!</div>
+        <p style="font-size:13px;color:var(--muted);">Nhấn vào ảnh để reveal tên. Sau đó dùng các gợi ý bên dưới để miêu tả người đó.</p>
+      </div>
+      <button class="btn btn-ghost" onclick="revealAll()" style="font-size:12px;padding:7px 16px;">👁 Reveal all</button>
+    </div>
+
+    <div class="celeb-game" id="celeb-grid"></div>
+
+    <div style="margin-top:20px;">
+      <div style="font-size:14px;font-weight:800;margin-bottom:12px;color:var(--violet);">💬 Describe using these prompts:</div>
+      <div class="describe-prompts">
+        <div class="prompt-chip">What does he/she look like?<span>Miêu tả ngoại hình tổng quát</span></div>
+        <div class="prompt-chip">What's his/her hair like?<span>Màu/kiểu tóc</span></div>
+        <div class="prompt-chip">How tall is he/she?<span>Chiều cao: tall / medium / short</span></div>
+        <div class="prompt-chip">What are his/her eyes like?<span>Màu mắt</span></div>
+        <div class="prompt-chip">What's his/her personality like?<span>Tính cách bạn nghĩ</span></div>
+        <div class="prompt-chip">Is he/she attractive?<span>handsome / beautiful / good-looking</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Warm-up basic questions -->
+  <div class="card">
+    <div style="font-size:15px;font-weight:800;margin-bottom:14px;">💬 Câu hỏi khởi động — Basic Questions</div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div style="background:#fafaf9;border-radius:10px;padding:13px 17px;">
+        <div style="font-weight:800;color:var(--rose);margin-bottom:4px;font-size:14px;">1. How tall are you?</div>
+        <input type="text" placeholder="Your answer..." style="width:100%;border:none;border-bottom:2px solid var(--border);background:transparent;font-family:'DM Sans',sans-serif;font-size:14px;padding:5px 0;outline:none;" onfocus="this.style.borderColor='var(--rose)'" onblur="this.style.borderColor='var(--border)'">
+      </div>
+      <div style="background:#fafaf9;border-radius:10px;padding:13px 17px;">
+        <div style="font-weight:800;color:var(--rose);margin-bottom:4px;font-size:14px;">2. What's your hair like?</div>
+        <input type="text" placeholder="Your answer..." style="width:100%;border:none;border-bottom:2px solid var(--border);background:transparent;font-family:'DM Sans',sans-serif;font-size:14px;padding:5px 0;outline:none;" onfocus="this.style.borderColor='var(--rose)'" onblur="this.style.borderColor='var(--border)'">
+      </div>
+      <div style="background:#fafaf9;border-radius:10px;padding:13px 17px;">
+        <div style="font-weight:800;color:var(--rose);margin-bottom:4px;font-size:14px;">3. Think about one of your best friends — what does he/she look like?</div>
+        <textarea rows="2" placeholder="Your answer..." style="width:100%;border:none;border-bottom:2px solid var(--border);background:transparent;font-family:'DM Sans',sans-serif;font-size:14px;padding:5px 0;outline:none;resize:none;" onfocus="this.style.borderColor='var(--rose)'" onblur="this.style.borderColor='var(--border)'"></textarea>
+      </div>
+      <div style="background:#fafaf9;border-radius:10px;padding:13px 17px;">
+        <div style="font-weight:800;color:var(--rose);margin-bottom:4px;font-size:14px;">4. What's your personality like?</div>
+        <input type="text" placeholder="Your answer..." style="width:100%;border:none;border-bottom:2px solid var(--border);background:transparent;font-family:'DM Sans',sans-serif;font-size:14px;padding:5px 0;outline:none;" onfocus="this.style.borderColor='var(--rose)'" onblur="this.style.borderColor='var(--border)'">
+      </div>
+      <div style="background:#fafaf9;border-radius:10px;padding:13px 17px;">
+        <div style="font-weight:800;color:var(--rose);margin-bottom:4px;font-size:14px;">5. Which personality would you most like to have? Which would you hate?</div>
+        <textarea rows="2" placeholder="Your answer..." style="width:100%;border:none;border-bottom:2px solid var(--border);background:transparent;font-family:'DM Sans',sans-serif;font-size:14px;padding:5px 0;outline:none;resize:none;" onfocus="this.style.borderColor='var(--rose)'" onblur="this.style.borderColor='var(--border)'"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Video tasks -->
+  <div class="card">
+    <div style="font-size:15px;font-weight:800;margin-bottom:6px;">🎬 Watch the Video — Task 1: Fill in the blanks</div>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:14px;">Xem video rồi điền từ còn thiếu.</p>
+    <div class="vid-wrap">
+      <iframe src="https://www.youtube.com/embed/-BqKhXtLbi8" title="Personality - Everyday English" frameborder="0" allowfullscreen></iframe>
+    </div>
+    <div style="background:#fafaf9;border-radius:12px;padding:18px 20px;font-size:14px;line-height:2.6;margin-bottom:14px;">
+      We can make ourselves happier by being around the right kinds of people. Our study showed that people who had (1)<input class="blank" style="width:80px" data-ans="kind" placeholder="(1)">, <strong>helpful</strong> friends were 75% (2)<input class="blank" style="width:100px" data-ans="happier" placeholder="(2)"> than people who didn't.
+      <br>
+      The results also showed that one of the most important things is that our friends are (3)<input class="blank" style="width:90px" data-ans="honest" placeholder="(3)">. Lots of people also said it is very important for their friends to be (4)<input class="blank" style="width:90px" data-ans="reliable" placeholder="(4)">.
+      <br>
+      The most unpopular kinds of friends were selfish and (5)<input class="blank" style="width:90px" data-ans="lazy" placeholder="(5)"> people. The results also showed that <strong>noisy</strong> people were often (6)<input class="blank" style="width:90px" data-ans="unpopular" placeholder="(6)"> with neighbors.
+      <br>
+      Not everyone we spoke to was (7)<input class="blank" style="width:90px" data-ans="sociable" placeholder="(7)">. Several people were a little (8)<input class="blank" style="width:80px" data-ans="shy" placeholder="(8)"> and preferred to be alone. These people said they prefer to work with people who are (9)<input class="blank" style="width:90px" data-ans="quiet" placeholder="(9)"> but not very (10)<input class="blank" style="width:80px" data-ans="serious" placeholder="(10)">.
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-rose" onclick="checkVideoFill()">✅ Kiểm tra</button>
+      <button class="btn btn-ghost" onclick="resetVideoFill()">🔄 Làm lại</button>
+    </div>
+    <div id="video-fill-result" style="margin-top:10px;"></div>
+  </div>
+
+  <div class="card">
+    <div style="font-size:15px;font-weight:800;margin-bottom:6px;">🎬 Watch & Match — Task 2: Listen and match descriptions to pictures</div>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:14px;">Nghe và ghép mô tả với ảnh đúng.</p>
+    <div class="vid-wrap">
+      <iframe src="https://www.youtube.com/embed/YsDfuAiIzDE" title="Describing People - Who is it?" frameborder="0" allowfullscreen></iframe>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ KEY LANGUAGE ══════════════════ -->
+<section id="keylang" class="section">
+  <div class="sec-title">📖 Key Language</div>
+  <div class="sec-sub">Cấu trúc và từ vựng quan trọng để miêu tả ngoại hình & tính cách</div>
+
+  <div class="part-tabs">
+    <button class="part-tab active" onclick="showPart('kl-appear',this)">👤 Appearance</button>
+    <button class="part-tab" onclick="showPart('kl-person',this)">💭 Personality</button>
+    <button class="part-tab" onclick="showPart('kl-dialogue',this)">💬 Dialogue</button>
+  </div>
+
+  <!-- APPEARANCE -->
+  <div class="part-panel active" id="kl-appear">
+    <div class="g-box g-primary">
+      <h3>📐 Height & Weight — Structure</h3>
+      <div class="g-rule"><span class="g-hl">S + be + very/roughly/about/quite + Adj</span></div>
+      <div class="g-rule">Bettina is a very <span class="g-hl">tall</span> woman. &nbsp;|&nbsp; Tom is quite <span class="g-hl">short</span>.</div>
+      <div class="g-rule">Not tall or short → <span class="g-hl">medium height</span></div>
+      <div class="g-rule">Agata is really <span class="g-hl">slim</span>. &nbsp;|&nbsp; I was very <span class="g-hl">thin</span> in hospital. <em>(slim = more polite than thin)</em></div>
+      <div class="g-rule">The doctor said I am <span class="g-hl">overweight</span>. [weigh too much]</div>
+    </div>
+
+    <!-- Visual appearance reference -->
+    <div class="card">
+      <div style="font-size:15px;font-weight:800;margin-bottom:14px;">👤 Face, Hair & Look</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px;margin-bottom:16px;">
+        <div style="background:linear-gradient(135deg,#fdf4ff,#ffe4e6);border-radius:12px;padding:14px;border:2px solid #fbcfe8;">
+          <div style="font-size:22px;margin-bottom:6px;">💇</div>
+          <div style="font-weight:800;font-size:13px;color:var(--rose);margin-bottom:6px;">Hair</div>
+          <div style="font-size:12px;line-height:1.9;color:var(--muted);">blonde / dark / fair<br>straight / wavy / curly<br>long / short / medium</div>
+        </div>
+        <div style="background:linear-gradient(135deg,var(--sky-l),#f0f9ff);border-radius:12px;padding:14px;border:2px solid #bae6fd;">
+          <div style="font-size:22px;margin-bottom:6px;">👁️</div>
+          <div style="font-weight:800;font-size:13px;color:var(--sky);margin-bottom:6px;">Eyes</div>
+          <div style="font-size:12px;line-height:1.9;color:var(--muted);">brown / blue / green<br>dark / light<br>big / small</div>
+        </div>
+        <div style="background:linear-gradient(135deg,var(--amber-l),#fef9c3);border-radius:12px;padding:14px;border:2px solid #fde68a;">
+          <div style="font-size:22px;margin-bottom:6px;">🧔</div>
+          <div style="font-weight:800;font-size:13px;color:var(--amber);margin-bottom:6px;">Facial hair</div>
+          <div style="font-size:12px;line-height:1.9;color:var(--muted);">beard /bɪəd/<br>moustache /mʊˈstɑːʃ/<br>clean-shaven</div>
+        </div>
+        <div style="background:linear-gradient(135deg,var(--green-l),#f0fdf4);border-radius:12px;padding:14px;border:2px solid #bbf7d0;">
+          <div style="font-size:22px;margin-bottom:6px;">🌟</div>
+          <div style="font-weight:800;font-size:13px;color:var(--green);margin-bottom:6px;">Attractive</div>
+          <div style="font-size:12px;line-height:1.9;color:var(--muted);">beautiful / pretty 👩<br>handsome / good-looking 👨<br>attractive / gorgeous</div>
+        </div>
+        <div style="background:linear-gradient(135deg,var(--violet-l),#f5f3ff);border-radius:12px;padding:14px;border:2px solid #c4b5fd;">
+          <div style="font-size:22px;margin-bottom:6px;">👔</div>
+          <div style="font-weight:800;font-size:13px;color:var(--violet);margin-bottom:6px;">Style</div>
+          <div style="font-size:12px;line-height:1.9;color:var(--muted);">smart [clean & stylish]<br>dresses well<br>casual / formal</div>
+        </div>
+        <div style="background:linear-gradient(135deg,#fce7f3,#fdf4ff);border-radius:12px;padding:14px;border:2px solid #f9a8d4;">
+          <div style="font-size:22px;margin-bottom:6px;">🗓️</div>
+          <div style="font-weight:800;font-size:13px;color:#be185d;margin-bottom:6px;">Age</div>
+          <div style="font-size:12px;line-height:1.9;color:var(--muted);">young / middle-aged<br>old → elderly (polite)<br>in his/her thirties</div>
+        </div>
+      </div>
+
+      <div style="background:#fef3c7;border-radius:10px;padding:14px 18px;font-size:13px;">
+        <strong>⚠️ Common Mistakes:</strong><br>
+        People are <span style="color:var(--green);font-weight:700;">tall</span> ✅ &nbsp;NOT "high" ❌<br>
+        She's got <span style="color:var(--green);font-weight:700;">straight hair</span> ✅ &nbsp;NOT "straight hairs" ❌<br>
+        <span style="color:var(--green);font-weight:700;">pretty</span> = usually girls/women only &nbsp;|&nbsp; <span style="color:var(--green);font-weight:700;">handsome</span> = usually men
+      </div>
+    </div>
+  </div>
+
+  <!-- PERSONALITY -->
+  <div class="part-panel" id="kl-person">
+    <div class="g-box g-secondary">
+      <h3 style="color:var(--amber);">💭 Personality Adjectives</h3>
+      <div class="g-rule"><span class="g-hl">What's your personality like?</span> → I'm quite friendly and a bit shy.</div>
+      <div class="g-rule"><span class="g-hl">What's she like?</span> → She's very kind and patient.</div>
+      <div class="g-rule">Use <span class="g-hl">be + adjective</span>: She is honest. He is creative. They are reliable.</div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:15px;font-weight:800;margin-bottom:14px;">😊 Positive vs ⚠️ Negative Personalities</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div>
+          <div style="font-size:12px;font-weight:800;color:var(--green);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">✅ Positive</div>
+          <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;">
+            <div style="background:var(--green-l);padding:7px 12px;border-radius:8px;"><strong>kind</strong> — tốt bụng</div>
+            <div style="background:var(--green-l);padding:7px 12px;border-radius:8px;"><strong>friendly</strong> — thân thiện</div>
+            <div style="background:var(--green-l);padding:7px 12px;border-radius:8px;"><strong>helpful</strong> — hay giúp đỡ</div>
+            <div style="background:var(--green-l);padding:7px 12px;border-radius:8px;"><strong>honest</strong> — trung thực</div>
+            <div style="background:var(--green-l);padding:7px 12px;border-radius:8px;"><strong>reliable</strong> — đáng tin cậy</div>
+            <div style="background:var(--green-l);padding:7px 12px;border-radius:8px;"><strong>patient</strong> — kiên nhẫn</div>
+            <div style="background:var(--green-l);padding:7px 12px;border-radius:8px;"><strong>creative</strong> — sáng tạo</div>
+            <div style="background:var(--green-l);padding:7px 12px;border-radius:8px;"><strong>hard-working</strong> — chăm chỉ</div>
+            <div style="background:var(--green-l);padding:7px 12px;border-radius:8px;"><strong>sociable</strong> — hòa đồng</div>
+            <div style="background:var(--green-l);padding:7px 12px;border-radius:8px;"><strong>confident</strong> — tự tin</div>
+            <div style="background:var(--green-l);padding:7px 12px;border-radius:8px;"><strong>caring</strong> — quan tâm</div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:800;color:var(--red);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">⚠️ Negative</div>
+          <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;">
+            <div style="background:var(--red-l);padding:7px 12px;border-radius:8px;"><strong>selfish</strong> — ích kỷ</div>
+            <div style="background:var(--red-l);padding:7px 12px;border-radius:8px;"><strong>lazy</strong> — lười biếng</div>
+            <div style="background:var(--red-l);padding:7px 12px;border-radius:8px;"><strong>noisy</strong> — ồn ào</div>
+            <div style="background:var(--red-l);padding:7px 12px;border-radius:8px;"><strong>impatient</strong> — thiếu kiên nhẫn</div>
+            <div style="background:var(--red-l);padding:7px 12px;border-radius:8px;"><strong>unreliable</strong> — không đáng tin</div>
+            <div style="background:var(--red-l);padding:7px 12px;border-radius:8px;"><strong>anxious</strong> — lo lắng</div>
+            <div style="background:var(--red-l);padding:7px 12px;border-radius:8px;"><strong>shy</strong> — nhút nhát</div>
+            <div style="background:var(--red-l);padding:7px 12px;border-radius:8px;"><strong>serious</strong> — nghiêm túc (thiếu vui)</div>
+            <div style="background:var(--red-l);padding:7px 12px;border-radius:8px;"><strong>arrogant</strong> — kiêu ngạo</div>
+            <div style="background:var(--red-l);padding:7px 12px;border-radius:8px;"><strong>moody</strong> — hay thay đổi tâm trạng</div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:14px;background:var(--amber-l);border-radius:10px;padding:12px 16px;font-size:13px;">
+        💡 <strong>Opposites:</strong> patient ↔ impatient &nbsp;|&nbsp; honest ↔ dishonest &nbsp;|&nbsp; sociable ↔ shy &nbsp;|&nbsp; confident ↔ anxious &nbsp;|&nbsp; friendly ↔ unfriendly
+      </div>
+    </div>
+  </div>
+
+  <!-- DIALOGUE -->
+  <div class="part-panel" id="kl-dialogue">
+    <div class="card">
+      <div style="font-size:15px;font-weight:800;margin-bottom:14px;">💬 Model Dialogue — Describing someone</div>
+      <div class="chat">
+        <div><div class="bub-label">👤 A</div><div class="bubble bub-a">What does Sophia's boyfriend look like?</div></div>
+        <div style="align-self:flex-end"><div class="bub-label" style="text-align:right">👤 B</div><div class="bubble bub-b">He's blond and quite good-looking. He's got broad shoulders and looks very athletic.</div></div>
+        <div><div class="bub-label">👤 A</div><div class="bubble bub-a">Is he tall?</div></div>
+        <div style="align-self:flex-end"><div class="bub-label" style="text-align:right">👤 B</div><div class="bubble bub-b">Tallish — not very tall but not short either. He dresses quite well, always looks smart.</div></div>
+        <div><div class="bub-label">👤 A</div><div class="bubble bub-a">What's he like as a person?</div></div>
+        <div style="align-self:flex-end"><div class="bub-label" style="text-align:right">👤 B</div><div class="bubble bub-b">Very friendly and funny! He's also really reliable — if he says he'll do something, he does it.</div></div>
+      </div>
+      <div style="background:#fafaf9;border-radius:10px;padding:14px 18px;font-size:13px;">
+        <strong>🔑 Key questions:</strong><br>
+        <span style="color:var(--rose);font-weight:700;">What does he/she look like?</span> → appearance<br>
+        <span style="color:var(--violet);font-weight:700;">What is he/she like?</span> → personality<br>
+        <span style="color:var(--teal);font-weight:700;">How tall/old/heavy is he/she?</span> → specific details
+      </div>
+    </div>
+
+    <!-- Build your own dialogue -->
+    <div class="card">
+      <div style="font-size:15px;font-weight:800;margin-bottom:10px;">✍️ Build your own description</div>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:14px;">Chọn một người bạn biết và điền vào bên dưới:</p>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="background:#fafaf9;border-radius:10px;padding:12px 16px;">
+          <div style="font-size:13px;font-weight:700;color:var(--violet);margin-bottom:6px;">Name / Who?</div>
+          <input type="text" placeholder="My friend / My teacher / A famous person..." style="width:100%;border:none;border-bottom:2px solid var(--border);background:transparent;font-family:'DM Sans',sans-serif;font-size:14px;padding:4px 0;outline:none;" onfocus="this.style.borderColor='var(--rose)'" onblur="this.style.borderColor='var(--border)'">
+        </div>
+        <div style="background:#fafaf9;border-radius:10px;padding:12px 16px;">
+          <div style="font-size:13px;font-weight:700;color:var(--violet);margin-bottom:6px;">Appearance (height, hair, eyes, face…)</div>
+          <textarea rows="2" placeholder="She is tall and slim. She has long dark hair and brown eyes..." style="width:100%;border:none;border-bottom:2px solid var(--border);background:transparent;font-family:'DM Sans',sans-serif;font-size:14px;padding:4px 0;outline:none;resize:none;" onfocus="this.style.borderColor='var(--rose)'" onblur="this.style.borderColor='var(--border)'"></textarea>
+        </div>
+        <div style="background:#fafaf9;border-radius:10px;padding:12px 16px;">
+          <div style="font-size:13px;font-weight:700;color:var(--violet);margin-bottom:6px;">Personality</div>
+          <textarea rows="2" placeholder="She is very kind and patient. She is also creative and funny..." style="width:100%;border:none;border-bottom:2px solid var(--border);background:transparent;font-family:'DM Sans',sans-serif;font-size:14px;padding:4px 0;outline:none;resize:none;" onfocus="this.style.borderColor='var(--rose)'" onblur="this.style.borderColor='var(--border)'"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ VOCAB ══════════════════ -->
+<section id="vocab" class="section">
+  <div class="sec-title">🗂 Từ mới — Vocabulary</div>
+  <div class="sec-sub">Nhấn thẻ để lật xem nghĩa & ví dụ.</div>
+  <p style="text-align:center;color:var(--muted);font-size:13px;margin-bottom:14px;">👆 Nhấn thẻ để lật</p>
+  <div class="vfc-grid" id="vfc-grid"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
+    <button class="btn btn-ghost" onclick="flipAll(true)">👁 Lật tất cả</button>
+    <button class="btn btn-ghost" onclick="flipAll(false)">🔄 Úp lại</button>
+  </div>
+  <div class="search-bar"><input type="text" placeholder="🔍 Tìm từ..." oninput="filterVocab(this.value)"></div>
+  <div class="card" style="padding:0;overflow:auto;">
+    <table class="vtable">
+      <thead><tr><th>Word</th><th>Pronunciation</th><th>Type</th><th>Meaning (Nghĩa)</th><th>Example Sentence</th></tr></thead>
+      <tbody id="vtbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ══════════════════ READING ══════════════════ -->
+<section id="reading" class="section">
+  <div class="sec-title">📄 Reading — My Best Friend</div>
+  <div class="sec-sub">Đọc bài văn và hoàn thành các bài tập.</div>
+
+  <div class="card">
+    <div style="font-size:15px;font-weight:800;margin-bottom:12px;">📖 Task 1: Read & identify character words</div>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:14px;">Đọc bài văn — nhấn vào từ miêu tả tính cách để highlight:</p>
+    <div class="reading-text" id="reading-text">
+      My best friend's name is Linh. She is a very <span class="char-word" onclick="highlightWord(this)">kind</span> and <span class="char-word" onclick="highlightWord(this)">friendly</span> person. Everyone likes her because she is always <span class="char-word" onclick="highlightWord(this)">positive</span> and <span class="char-word" onclick="highlightWord(this)">helpful</span>. Linh is also very <span class="char-word" onclick="highlightWord(this)">patient</span>. When I have a problem, she listens carefully and gives me good advice.<br><br>
+      She is quite <span class="char-word" onclick="highlightWord(this)">hard-working</span>, too. She studies every day and always finishes her homework on time. Linh is also <span class="char-word" onclick="highlightWord(this)">creative</span> — she loves drawing and making beautiful cards for her friends. Sometimes she is a bit <span class="char-word" onclick="highlightWord(this)">silly</span>, but that makes her fun to be with.<br><br>
+      What I like most about Linh is that she is <span class="char-word" onclick="highlightWord(this)">honest</span> and <span class="char-word" onclick="highlightWord(this)">reliable</span>. I can trust her with my secrets. She never lies and always keeps her promises.<br><br>
+      We laugh a lot together because she has a great sense of humour. I feel lucky to have such a <span class="char-word" onclick="highlightWord(this)">wonderful</span> and <span class="char-word" onclick="highlightWord(this)">caring</span> friend in my life.
+    </div>
+    <div id="highlighted-words" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;"></div>
+    <button class="btn btn-ghost" style="margin-top:10px;font-size:12px;" onclick="resetHighlights()">🔄 Reset highlights</button>
+  </div>
+
+  <!-- True / False -->
+  <div class="card">
+    <div style="font-size:15px;font-weight:800;margin-bottom:14px;">✅ Task 2: True (T) or False (F)?</div>
+    <div id="tf-items"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+      <button class="btn btn-rose" onclick="checkTF()">✅ Kiểm tra</button>
+      <button class="btn btn-ghost" onclick="resetTF()">🔄 Làm lại</button>
+    </div>
+    <div id="tf-result" style="margin-top:10px;"></div>
+  </div>
+</section>
+
+<!-- ══════════════════ ACTIVITIES ══════════════════ -->
+<section id="activities" class="section">
+  <div class="sec-title">🎮 Hoạt động luyện tập</div>
+  <div class="sec-sub">Điền từ · Ghép từ · Sắp xếp câu · Trắc nghiệm</div>
+
+  <div class="act-tabs">
+    <button class="act-tab active" onclick="showAct('fill-appear',this)">✏️ Appearance Fill</button>
+    <button class="act-tab" onclick="showAct('fill-person',this)">✏️ Personality Fill</button>
+    <button class="act-tab" onclick="showAct('match',this)">🔗 Ghép từ</button>
+    <button class="act-tab" onclick="showAct('sort',this)">🔀 Sắp xếp câu</button>
+    <button class="act-tab" onclick="showAct('quiz',this)">❓ Trắc nghiệm</button>
+  </div>
+
+  <!-- APPEARANCE FILL -->
+  <div class="act-panel active" id="act-fill-appear">
+    <div class="card">
+      <h3 style="font-size:16px;font-weight:800;margin-bottom:6px;">✏️ Task 1: Complete the sentences — Appearance</h3>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:16px;">Điền từ đúng vào chỗ trống.</p>
+      <div id="fill-appear-qs"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+        <button class="btn btn-rose" onclick="checkFillAppear()">✅ Kiểm tra</button>
+        <button class="btn btn-ghost" onclick="resetFillAppear()">🔄 Làm lại</button>
+      </div>
+      <div id="fill-appear-result" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <!-- PERSONALITY FILL -->
+  <div class="act-panel" id="act-fill-person">
+    <div class="card">
+      <h3 style="font-size:16px;font-weight:800;margin-bottom:6px;">✏️ Task 2: Complete the sentences — Personality</h3>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:16px;">Điền tính từ tính cách phù hợp.</p>
+      <div id="fill-person-qs"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+        <button class="btn btn-rose" onclick="checkFillPerson()">✅ Kiểm tra</button>
+        <button class="btn btn-ghost" onclick="resetFillPerson()">🔄 Làm lại</button>
+      </div>
+      <div id="fill-person-result" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <!-- MATCH -->
+  <div class="act-panel" id="act-match">
+    <div class="card">
+      <h3 style="font-size:16px;font-weight:800;margin-bottom:6px;">🔗 Ghép từ với nghĩa đúng</h3>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:14px;">Nhấn một từ bên trái → nhấn nghĩa bên phải.</p>
+      <div id="match-score" style="margin-bottom:10px;"></div>
+      <div class="match-grid">
+        <div><h4>🔤 Từ</h4><div id="match-words"></div></div>
+        <div><h4>📖 Nghĩa</h4><div id="match-defs"></div></div>
+      </div>
+      <button class="btn btn-ghost" style="margin-top:12px;" onclick="initMatch()">🔄 Chơi lại</button>
+    </div>
+  </div>
+
+  <!-- SORT -->
+  <div class="act-panel" id="act-sort">
+    <div class="card">
+      <h3 style="font-size:16px;font-weight:800;margin-bottom:6px;">🔀 Sắp xếp thành câu hoàn chỉnh</h3>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:14px;">Nhấn từng từ theo đúng thứ tự.</p>
+      <div id="sort-qs"></div>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="act-panel" id="act-quiz">
+    <div class="card">
+      <h3 style="font-size:16px;font-weight:800;margin-bottom:14px;">❓ Trắc nghiệm tổng hợp</h3>
+      <div class="prog-wrap"><div class="prog-fill" id="quiz-prog" style="width:0%"></div></div>
+      <div id="quiz-items"></div>
+      <div id="quiz-total" style="margin-top:14px;"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ SPEAKING ══════════════════ -->
+<section id="speaking" class="section">
+  <div class="sec-title">🗣️ Speaking & Presentation</div>
+  <div class="sec-sub">Luyện nói mô tả người + Wordwall games</div>
+
+  <div class="card">
+    <div style="font-size:15px;font-weight:800;margin-bottom:14px;">🎮 Wordwall Games — Luyện ngoại hình</div>
+    <a class="ww-link" href="https://wordwall.net/resource/60204410/describe-appearance" target="_blank">
+      <div class="ww-icon">🎯</div>
+      <div class="ww-text"><div class="ww-title">Game 1 — Describe Appearance</div><div class="ww-sub">wordwall.net · Interactive game</div></div>
+      <div class="ww-arrow">→</div>
+    </a>
+    <a class="ww-link" href="https://wordwall.net/resource/37279165/english/describe-appearance" target="_blank">
+      <div class="ww-icon">🏆</div>
+      <div class="ww-text"><div class="ww-title">Game 2 — Describe Appearance</div><div class="ww-sub">wordwall.net · Interactive game</div></div>
+      <div class="ww-arrow">→</div>
+    </a>
+    <a class="ww-link" href="https://wordwall.net/resource/52108580/describe-appearance" target="_blank">
+      <div class="ww-icon">⚡</div>
+      <div class="ww-text"><div class="ww-title">Game 3 — Describe Appearance</div><div class="ww-sub">wordwall.net · Interactive game</div></div>
+      <div class="ww-arrow">→</div>
+    </a>
+  </div>
+
+  <div class="card">
+    <div style="font-size:15px;font-weight:800;margin-bottom:14px;">🗣️ Speaking Task — Describe a person you know</div>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:16px;">Trả lời các câu hỏi về một người bạn biết (bạn bè, gia đình, người nổi tiếng…)</p>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:18px;">
+      <div style="background:#fdf4ff;border-radius:10px;padding:11px 15px;font-size:14px;font-weight:700;color:var(--violet);">1. What does he/she look like?</div>
+      <div style="background:#fdf4ff;border-radius:10px;padding:11px 15px;font-size:14px;font-weight:700;color:var(--violet);">2. What is his/her hair colour? Is it straight, wavy, or curly?</div>
+      <div style="background:#fdf4ff;border-radius:10px;padding:11px 15px;font-size:14px;font-weight:700;color:var(--violet);">3. How tall is he/she?</div>
+      <div style="background:#fdf4ff;border-radius:10px;padding:11px 15px;font-size:14px;font-weight:700;color:var(--violet);">4. What does he/she usually wear?</div>
+      <div style="background:var(--rose-l);border-radius:10px;padding:11px 15px;font-size:14px;font-weight:700;color:var(--rose);">5. What is he/she like? (personality)</div>
+      <div style="background:var(--rose-l);border-radius:10px;padding:11px 15px;font-size:14px;font-weight:700;color:var(--rose);">6. What is one good memory you have with this person?</div>
+    </div>
+    <textarea rows="5" style="width:100%;padding:14px;border:2px solid var(--border);border-radius:12px;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;resize:vertical;line-height:1.7;" placeholder="Write your description here...&#10;Example: My best friend is Minh. He is tall and slim with short black hair. He has dark eyes and a friendly smile. He is very funny and creative..." onfocus="this.style.borderColor='var(--rose)'" onblur="this.style.borderColor='var(--border)'"></textarea>
+  </div>
+
+  <div class="card" style="background:linear-gradient(135deg,var(--green-l),#f0fdf4);">
+    <div style="font-size:15px;font-weight:800;margin-bottom:12px;">✅ Wrap Up — Kiểm tra bản thân</div>
+    <div>
+      <label class="check-item"><input type="checkbox" style="width:20px;height:20px;accent-color:var(--green);"> I can describe someone's appearance.</label>
+      <label class="check-item"><input type="checkbox" style="width:20px;height:20px;accent-color:var(--green);"> I can describe personality using adjectives.</label>
+      <label class="check-item"><input type="checkbox" style="width:20px;height:20px;accent-color:var(--green);"> I can ask and answer "What does he/she look like?"</label>
+      <label class="check-item"><input type="checkbox" style="width:20px;height:20px;accent-color:var(--green);"> I can use the Present Simple correctly.</label>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ HOMEWORK ══════════════════ -->
+<section id="homework" class="section">
+  <div class="sec-title">📝 Homework</div>
+  <div class="sec-sub">Bài tập về nhà — hoàn thành sau buổi học</div>
+
+  <div class="hw-section">
+    <h4>📌 Task 1: Complete — Appearance sentences</h4>
+    <div id="hw1-qs"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+      <button class="btn btn-rose" onclick="checkHw1()">✅ Kiểm tra</button>
+      <button class="btn btn-ghost" onclick="resetHw1()">🔄 Làm lại</button>
+    </div>
+    <div id="hw1-result" style="margin-top:10px;"></div>
+  </div>
+
+  <div class="hw-section">
+    <h4>📌 Task 2: Complete — Personality sentences</h4>
+    <div id="hw2-qs"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+      <button class="btn btn-rose" onclick="checkHw2()">✅ Kiểm tra</button>
+      <button class="btn btn-ghost" onclick="resetHw2()">🔄 Làm lại</button>
+    </div>
+    <div id="hw2-result" style="margin-top:10px;"></div>
+  </div>
+
+  <div class="hw-section">
+    <h4>📌 Task 3: Writing — Describe a person (80–120 words)</h4>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">Chọn một người bạn biết. Miêu tả: <strong>ngoại hình + tính cách + một kỷ niệm</strong></p>
+    <div style="background:#fff;border-radius:10px;padding:12px 16px;font-size:13px;margin-bottom:12px;border-left:3px solid var(--amber);">
+      <strong>📌 Example opener:</strong><br>
+      <em>My best friend's name is … He/She is … tall and has … hair. He/She is very … and … What I like most about him/her is…</em>
+    </div>
+    <textarea id="hw-writing" rows="7" style="width:100%;padding:14px;border:2px solid var(--border);border-radius:12px;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;resize:vertical;line-height:1.7;" placeholder="Viết bài của bạn tại đây..." onfocus="this.style.borderColor='var(--rose)'" onblur="this.style.borderColor='var(--border)'" oninput="countHwWords()"></textarea>
+    <div style="text-align:right;margin-top:4px;font-size:12px;color:var(--muted);"><span id="hw-wc">0</span> từ / mục tiêu: 80–120</div>
+  </div>
+
+  <div class="hw-section">
+    <h4>🔁 Revise: Vocabulary</h4>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">Ôn lại tất cả flashcard trong tab <strong>Từ mới</strong>. Cố gắng nhớ:</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;font-size:13px;">
+      <span style="background:var(--rose-l);color:var(--rose);padding:5px 12px;border-radius:100px;font-weight:700;">5 appearance adjectives</span>
+      <span style="background:var(--violet-l);color:var(--violet);padding:5px 12px;border-radius:100px;font-weight:700;">5 positive personality adj.</span>
+      <span style="background:var(--red-l);color:var(--red);padding:5px 12px;border-radius:100px;font-weight:700;">3 negative personality adj.</span>
+      <span style="background:var(--amber-l);color:var(--amber);padding:5px 12px;border-radius:100px;font-weight:700;">How to ask about appearance</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ JS ══════════════════ -->
+<script>
+// ─── CELEBRITY DATA (using Wikipedia/public images via URL) ───
+const celebs = [
+  {name:'Billie Eilish',nationality:'🇺🇸 American singer',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Billie_Eilish_-_Met_Gala_2021_2_%28cropped%29.jpg/400px-Billie_Eilish_-_Met_Gala_2021_2_%28cropped%29.jpg'},
+  {name:'Cristiano Ronaldo',nationality:'🇵🇹 Portuguese footballer',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Cristiano_Ronaldo_2018.jpg/400px-Cristiano_Ronaldo_2018.jpg'},
+  {name:'Taylor Swift',nationality:'🇺🇸 American singer',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/191125_Taylor_Swift_at_the_2019_American_Music_Awards_%28cropped%29.png/400px-191125_Taylor_Swift_at_the_2019_American_Music_Awards_%28cropped%29.png'},
+  {name:'BTS – V (Kim Taehyung)',nationality:'🇰🇷 Korean singer',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/20190807_V_Face.jpg/400px-20190807_V_Face.jpg'},
+  {name:'Dwayne Johnson',nationality:'🇺🇸 American actor',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/Dwayne_Johnson_2014_%28cropped%29.jpg/400px-Dwayne_Johnson_2014_%28cropped%29.jpg'},
+  {name:'Ariana Grande',nationality:'🇺🇸 American singer',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/Ariana_Grande_-_God_is_a_woman_%28cropped%29.jpg/400px-Ariana_Grande_-_God_is_a_woman_%28cropped%29.jpg'},
+];
+
+function buildCelebGrid(){
+  document.getElementById('celeb-grid').innerHTML = celebs.map((c,i)=>`
+    <div class="celeb-card" id="celeb-${i}" onclick="revealCeleb(${i})">
+      <img class="celeb-img" src="${c.img}" alt="${c.name}" onerror="this.style.display='none';this.nextElementSibling.style.background='linear-gradient(135deg,#fdf4ff,#ffe4e6)'">
+      <div class="celeb-overlay"><div class="tap-hint">👆 Tap to reveal</div></div>
+      <div class="celeb-footer">
+        <div class="celeb-name">${c.name}</div>
+        <div class="celeb-nationality">${c.nationality}</div>
+      </div>
+    </div>`).join('');
+}
+function revealCeleb(i){document.getElementById('celeb-'+i).classList.add('revealed');}
+function revealAll(){document.querySelectorAll('.celeb-card').forEach(c=>c.classList.add('revealed'));}
+
+// ─── VOCAB DATA ───
+const vocabData = [
+  {w:'tall',p:'/tɔːl/',t:'adj',m:'Cao',ex:'She is very <strong>tall</strong> — almost 1.80m.'},
+  {w:'short',p:'/ʃɔːt/',t:'adj',m:'Thấp',ex:'Tom is quite <strong>short</strong>, only 1.60m.'},
+  {w:'slim',p:'/slɪm/',t:'adj',m:'Mảnh mai, thon gọn',ex:'Agata is really <strong>slim</strong>.'},
+  {w:'overweight',p:'/ˌəʊ.vəˈweɪt/',t:'adj',m:'Thừa cân',ex:'The doctor said I am <strong>overweight</strong>.'},
+  {w:'medium height',p:'/ˈmiː.di.əm haɪt/',t:'phrase',m:'Chiều cao trung bình',ex:"He's of <strong>medium height</strong>, about 1.73m."},
+  {w:'blonde / fair',p:'/blɒnd / feər/',t:'adj',m:'Tóc vàng / Da sáng',ex:'Polly has <strong>blonde</strong> hair and <strong>fair</strong> skin.'},
+  {w:'dark',p:'/dɑːk/',t:'adj',m:'Tối màu (tóc, da)',ex:'Suri has <strong>dark</strong> skin and <strong>dark</strong> hair.'},
+  {w:'beard',p:'/bɪəd/',t:'noun',m:'Râu (ở cằm)',ex:'Ben has a <strong>beard</strong> and long hair.'},
+  {w:'moustache',p:'/mʊˈstɑːʃ/',t:'noun',m:'Ria mép',ex:'Luca has a <strong>moustache</strong> and short hair.'},
+  {w:'handsome',p:'/ˈhæn.səm/',t:'adj',m:'Đẹp trai (dùng cho nam)',ex:"He's very <strong>handsome</strong> and athletic."},
+  {w:'pretty / beautiful',p:'/ˈprɪt.i/',t:'adj',m:'Xinh đẹp (dùng cho nữ)',ex:'My mother is a very <strong>beautiful</strong> woman.'},
+  {w:'good-looking',p:'/ˌɡʊdˈlʊk.ɪŋ/',t:'adj',m:'Ưa nhìn (cả nam & nữ)',ex:"She's very <strong>good-looking</strong>."},
+  {w:'average-looking',p:'/ˈæv.ər.ɪdʒ lʊk.ɪŋ/',t:'adj',m:'Ngoại hình bình thường',ex:"I'm not ugly or beautiful, I'm just <strong>average-looking</strong>."},
+  {w:'athletic',p:'/æθˈlet.ɪk/',t:'adj',m:'Vận động viên / khỏe mạnh',ex:'He looks very <strong>athletic</strong> — he does a lot of sport.'},
+  {w:'smart',p:'/smɑːt/',t:'adj',m:'Ăn mặc chỉnh tề & sành điệu',ex:"He's very <strong>smart</strong> — always wears nice clothes."},
+  {w:'kind',p:'/kaɪnd/',t:'adj',m:'Tốt bụng',ex:'She is a very <strong>kind</strong> person.'},
+  {w:'friendly',p:'/ˈfrend.li/',t:'adj',m:'Thân thiện',ex:'He is so <strong>friendly</strong> — everyone likes him.'},
+  {w:'honest',p:'/ˈɒn.ɪst/',t:'adj',m:'Trung thực',ex:'It is very important for friends to be <strong>honest</strong>.'},
+  {w:'reliable',p:'/rɪˈlaɪ.ə.bəl/',t:'adj',m:'Đáng tin cậy',ex:"She's very <strong>reliable</strong> — she always keeps her promises."},
+  {w:'patient',p:'/ˈpeɪ.ʃənt/',t:'adj',m:'Kiên nhẫn',ex:'A good teacher needs to be very <strong>patient</strong>.'},
+  {w:'creative',p:'/kriˈeɪ.tɪv/',t:'adj',m:'Sáng tạo',ex:'She is very <strong>creative</strong> — she loves drawing.'},
+  {w:'hard-working',p:'/ˌhɑːdˈwɜː.kɪŋ/',t:'adj',m:'Chăm chỉ',ex:'She is quite <strong>hard-working</strong> and always on time.'},
+  {w:'selfish',p:'/ˈsel.fɪʃ/',t:'adj',m:'Ích kỷ',ex:'<strong>Selfish</strong> people only think about themselves.'},
+  {w:'lazy',p:'/ˈleɪ.zi/',t:'adj',m:'Lười biếng',ex:"She hasn't done a thing — she's so <strong>lazy</strong>."},
+  {w:'sociable',p:'/ˈsəʊ.ʃə.bəl/',t:'adj',m:'Hòa đồng, thích giao tiếp',ex:'Not everyone is <strong>sociable</strong>; some people prefer to be alone.'},
+  {w:'shy',p:'/ʃaɪ/',t:'adj',m:'Nhút nhát',ex:'She is a little <strong>shy</strong> and prefers to be alone.'},
+  {w:'anxious',p:'/ˈæŋk.ʃəs/',t:'adj',m:'Lo lắng, hay lo âu',ex:'I get very <strong>anxious</strong> before exams.'},
+  {w:'sense of humour',p:'/sens əv ˈhjuː.mər/',t:'phrase',m:'Khiếu hài hước',ex:'She has a great <strong>sense of humour</strong> — we always laugh.'},
+];
+const emojis=['📏','📉','🪶','⚖️','↕️','👱','🌑','🧔','👨','🌟','💐','✨','😐','💪','👔','🤗','😊','✅','🤝','🕊️','🎨','📚','😒','🛋️','🎉','🐭','😟','😂'];
+const typeMap={adj:'t-adj',noun:'t-noun',phrase:'t-phrase'};
+const typeLbl={adj:'Adjective',noun:'Noun',phrase:'Phrase'};
+
+// ─── NAV ───
+function showSection(id,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+function showPart(id,btn){
+  const allPanels=document.querySelectorAll('.part-panel');
+  const allTabs=btn.closest('.card,.section').querySelectorAll('.part-tab');
+  // find sibling panels
+  const tabs=btn.closest('div');
+  allPanels.forEach(p=>{
+    if(p.id===id) p.classList.add('active');
+    else{
+      const siblings=['kl-appear','kl-person','kl-dialogue','listen-time','listen-weather','sp-time','sp-weather','hw-time','hw-calendar','hw-weather','hw-writing'];
+      if(siblings.includes(p.id)) p.classList.remove('active');
+    }
+  });
+  allTabs.forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function showAct(id,btn){
+  document.querySelectorAll('.act-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.act-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('act-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ─── VFC ───
+function buildVfc(){
+  document.getElementById('vfc-grid').innerHTML=vocabData.map((v,i)=>
+    `<div class="vfc" onclick="this.classList.toggle('flipped')">
+      <div class="vfc-inner">
+        <div class="vfc-front"><div class="ve">${emojis[i]||'📖'}</div>
+          <div class="vw">${v.w}</div><div class="vp">${v.p}</div></div>
+        <div class="vfc-back"><div class="vm">${v.m}</div>
+          <div class="vex">${v.ex}</div></div>
+      </div></div>`).join('');
+}
+function flipAll(open){document.querySelectorAll('.vfc').forEach(c=>open?c.classList.add('flipped'):c.classList.remove('flipped'));}
+function buildVtable(data){
+  document.getElementById('vtbody').innerHTML=data.map(v=>
+    `<tr><td><span class="wrd">${v.w}</span></td>
+    <td><span class="pron">${v.p}</span></td>
+    <td><span class="tbadge ${typeMap[v.t]||'t-adj'}">${typeLbl[v.t]||v.t}</span></td>
+    <td>${v.m}</td>
+    <td style="color:var(--muted);font-size:12px;">${v.ex}</td></tr>`).join('');
+}
+function filterVocab(q){buildVtable(vocabData.filter(v=>v.w.toLowerCase().includes(q.toLowerCase())||v.m.toLowerCase().includes(q.toLowerCase())));}
+
+// ─── VIDEO FILL ───
+function checkVideoFill(){
+  let ok=0,total=0;
+  document.querySelectorAll('.card .blank').forEach(inp=>{
+    if(inp.closest('#warmup')){
+      total++;
+      const v=inp.value.trim().toLowerCase(),a=inp.dataset.ans.toLowerCase();
+      inp.classList.toggle('ok',v===a); inp.classList.toggle('bad',v!==a);
+      if(v===a) ok++;
+    }
+  });
+  document.getElementById('video-fill-result').innerHTML=
+    `<div class="result-msg ${ok===total?'ok':'bad'}">${ok===total?'🎉 Hoàn hảo!':'⚠️ Cố lên!'} Đúng ${ok}/${total}</div>`;
+}
+function resetVideoFill(){
+  document.querySelectorAll('#warmup .blank').forEach(inp=>{inp.value='';inp.className='blank';});
+  document.getElementById('video-fill-result').innerHTML='';
+}
+
+// ─── READING: HIGHLIGHT ───
+let highlighted=new Set();
+function highlightWord(el){
+  el.classList.toggle('highlight');
+  const w=el.textContent;
+  if(el.classList.contains('highlight')) highlighted.add(w);
+  else highlighted.delete(w);
+  updateHighlightList();
+}
+function updateHighlightList(){
+  document.getElementById('highlighted-words').innerHTML=
+    [...highlighted].map(w=>`<span style="background:var(--amber-l);color:var(--amber);padding:4px 12px;border-radius:100px;font-size:13px;font-weight:700;">${w}</span>`).join('');
+}
+function resetHighlights(){
+  document.querySelectorAll('.char-word.highlight').forEach(el=>el.classList.remove('highlight'));
+  highlighted.clear();
+  updateHighlightList();
+}
+
+// ─── TRUE/FALSE ───
+const tfData=[
+  {s:'Linh is a kind and friendly person.',ans:'T'},
+  {s:'She never helps other people.',ans:'F'},
+  {s:'Linh studies hard and finishes her homework on time.',ans:'T'},
+  {s:'She is always serious and never funny.',ans:'F'},
+  {s:'I can trust Linh and tell her my secrets.',ans:'T'},
+];
+let tfAnswers={};
+function buildTF(){
+  document.getElementById('tf-items').innerHTML=tfData.map((item,i)=>
+    `<div class="tf-item" id="tf-${i}">
+      <div style="flex:1;font-size:14px;">${i+1}. ${item.s}</div>
+      <div class="tf-btns">
+        <button class="tf-btn" id="tf-t-${i}" onclick="pickTF(${i},'T')">T</button>
+        <button class="tf-btn" id="tf-f-${i}" onclick="pickTF(${i},'F')">F</button>
+      </div>
+    </div>`).join('');
+}
+function pickTF(i,val){
+  tfAnswers[i]=val;
+  document.getElementById('tf-t-'+i).className='tf-btn'+(val==='T'?' active-t':'');
+  document.getElementById('tf-f-'+i).className='tf-btn'+(val==='F'?' active-f':'');
+}
+function checkTF(){
+  let ok=0;
+  tfData.forEach((item,i)=>{
+    const el=document.getElementById('tf-'+i);
+    if(!tfAnswers[i]) return;
+    if(tfAnswers[i]===item.ans){el.classList.add('correct');ok++;}
+    else el.classList.add('wrong');
+  });
+  document.getElementById('tf-result').innerHTML=
+    `<div class="result-msg ${ok===tfData.length?'ok':'bad'}">${ok===tfData.length?'🎉 Xuất sắc!':'📝 Cố lên!'} Đúng ${ok}/${tfData.length}</div>`;
+}
+function resetTF(){
+  tfAnswers={};
+  document.querySelectorAll('.tf-item').forEach(el=>el.className='tf-item');
+  document.querySelectorAll('.tf-btn').forEach(el=>el.className='tf-btn');
+  document.getElementById('tf-result').innerHTML='';
+}
+
+// ─── FILL APPEAR ───
+const fillAppearData=[
+  {s:"She's got straight ___.",ans:'hair'},
+  {s:'Isabella is very good-___.',ans:'looking'},
+  {s:"Beata's got blonde ___.",ans:'hair'},
+  {s:"Her brother's got very broad ___.",ans:'shoulders'},
+  {s:"That's a nice suit: Jack's very ___ today.",ans:'smart'},
+  {s:'I would say he was medium ___.',ans:'height'},
+  {s:"Charlotte's hair is fair but her brother's is quite ___.",ans:'dark'},
+];
+function buildFillAppear(){
+  document.getElementById('fill-appear-qs').innerHTML=fillAppearData.map((item,i)=>{
+    const html=item.s.replace('___',`<input class="blank" data-ans="${item.ans}" placeholder="...">`);
+    return `<div class="fill-s">${i+1}. ${html}</div>`;
+  }).join('');
+}
+function checkFillAppear(){
+  let ok=0,total=fillAppearData.length;
+  document.querySelectorAll('#fill-appear-qs .blank').forEach(inp=>{
+    const v=inp.value.trim().toLowerCase(),a=inp.dataset.ans.toLowerCase();
+    inp.classList.toggle('ok',v===a); inp.classList.toggle('bad',v!==a);
+    if(v===a) ok++;
+  });
+  document.getElementById('fill-appear-result').innerHTML=
+    `<div class="result-msg ${ok===total?'ok':'bad'}">${ok===total?'🎉 Hoàn hảo!':'⚠️'} Đúng ${ok}/${total}</div>`;
+}
+function resetFillAppear(){
+  document.querySelectorAll('#fill-appear-qs .blank').forEach(inp=>{inp.value='';inp.className='blank';});
+  document.getElementById('fill-appear-result').innerHTML='';
+}
+
+// ─── FILL PERSONALITY ───
+const fillPersonData=[
+  {s:'My sister can\'t wait for anything; she\'s so _impatient_.'},
+  {s:'I get very ___ before exams; I need to relax more.',ans:'anxious'},
+  {s:'I wish I could paint as well as your brother; he\'s so ___.',ans:'creative'},
+  {s:"Beata hasn't done a thing since she's been here. Honestly, she's so ___.",ans:'lazy'},
+  {s:'I always have a laugh with my cousin — he\'s got a great sense of ___.',ans:'humour'},
+  {s:'My younger sister is able to understand new ideas so quickly; she\'s very ___.',ans:'intelligent'},
+  {s:"If Sarah says she'll do it, she'll do it. I ___ her completely.",ans:'trust'},
+  {s:"He'd like to be relaxed and confident, but it's just not part of his ___.",ans:'nature'},
+  {s:"He failed his exams, but he isn't ___. He just didn't do any work.",ans:'stupid'},
+  {s:'Paola helped me bake some cakes last week; she\'s very ___.',ans:'helpful'},
+];
+function buildFillPerson(){
+  document.getElementById('fill-person-qs').innerHTML=fillPersonData.map((item,i)=>{
+    if(item.s.includes('_impatient_')){
+      return `<div class="fill-s" style="color:var(--muted);">${i+1}. ${item.s.replace('_impatient_','<strong style="color:var(--rose)">impatient</strong>')} <span style="font-size:12px;">(example)</span></div>`;
+    }
+    const html=item.s.replace('___',`<input class="blank" data-ans="${item.ans}" placeholder="...">`);
+    return `<div class="fill-s">${i+1}. ${html}</div>`;
+  }).join('');
+}
+function checkFillPerson(){
+  let ok=0,total=0;
+  document.querySelectorAll('#fill-person-qs .blank').forEach(inp=>{
+    total++;
+    const v=inp.value.trim().toLowerCase(),a=inp.dataset.ans.toLowerCase();
+    inp.classList.toggle('ok',v===a); inp.classList.toggle('bad',v!==a);
+    if(v===a) ok++;
+  });
+  document.getElementById('fill-person-result').innerHTML=
+    `<div class="result-msg ${ok===total?'ok':'bad'}">${ok===total?'🎉 Hoàn hảo!':'⚠️'} Đúng ${ok}/${total}</div>`;
+}
+function resetFillPerson(){
+  document.querySelectorAll('#fill-person-qs .blank').forEach(inp=>{inp.value='';inp.className='blank';});
+  document.getElementById('fill-person-result').innerHTML='';
+}
+
+// ─── MATCH ───
+const matchPairs=[
+  {w:'reliable',d:'Đáng tin cậy'},
+  {w:'sociable',d:'Hòa đồng'},
+  {w:'slim',d:'Mảnh mai'},
+  {w:'handsome',d:'Đẹp trai'},
+  {w:'patient',d:'Kiên nhẫn'},
+  {w:'selfish',d:'Ích kỷ'},
+  {w:'beard',d:'Râu ở cằm'},
+  {w:'overweight',d:'Thừa cân'},
+];
+let matchSel=null,matchScore=0;
+function initMatch(){
+  matchSel=null; matchScore=0;
+  const pairs=[...matchPairs].sort(()=>Math.random()-.5).slice(0,6);
+  const ws=[...pairs].sort(()=>Math.random()-.5);
+  const ds=[...pairs].sort(()=>Math.random()-.5);
+  document.getElementById('match-words').innerHTML=ws.map(p=>`<div class="match-item" data-w="${p.w}" onclick="selMatch(this,'w')">${p.w}</div>`).join('');
+  document.getElementById('match-defs').innerHTML=ds.map(p=>`<div class="match-item" data-w="${p.w}" onclick="selMatch(this,'d')">${p.d}</div>`).join('');
+  document.getElementById('match-score').innerHTML='';
+}
+function selMatch(el,type){
+  if(el.classList.contains('correct')) return;
+  if(!matchSel){el.classList.add('selected');matchSel={el,type};return;}
+  if(matchSel.type===type){
+    document.querySelectorAll('.match-item.selected').forEach(e=>e.classList.remove('selected'));
+    el.classList.add('selected');matchSel={el,type};return;
+  }
+  const wEl=type==='w'?el:matchSel.el, dEl=type==='d'?el:matchSel.el;
+  if(wEl.dataset.w===dEl.dataset.w){
+    wEl.classList.remove('selected');dEl.classList.remove('selected');
+    wEl.classList.add('correct');dEl.classList.add('correct');
+    matchScore++;
+    const total=document.querySelectorAll('#match-words .match-item').length;
+    document.getElementById('match-score').innerHTML=`<div class="score-b">⭐ ${matchScore}/${total}</div>${matchScore===total?'<div class="result-msg ok">🎉 Xuất sắc! Ghép đúng tất cả!</div>':''}`;
+  } else {
+    wEl.classList.add('wrong');dEl.classList.add('wrong');
+    setTimeout(()=>{wEl.classList.remove('wrong','selected');dEl.classList.remove('wrong','selected');},500);
+  }
+  matchSel=null;
+}
+
+// ─── SORT ───
+const sortData=[
+  {words:['She','has','long','dark','hair','and','brown','eyes.'],answer:'She has long dark hair and brown eyes.'},
+  {words:['He','is','quite','tall','and','very','athletic.'],answer:'He is quite tall and very athletic.'},
+  {words:['What','does','your','best','friend','look','like?'],answer:'What does your best friend look like?'},
+  {words:['She','is','kind','honest','and','very','reliable.'],answer:'She is kind honest and very reliable.'},
+  {words:['He','dresses','well','and','always','looks','smart.'],answer:'He dresses well and always looks smart.'},
+];
+function buildSort(){
+  document.getElementById('sort-qs').innerHTML=sortData.map((q,i)=>{
+    const sh=[...q.words].sort(()=>Math.random()-.5);
+    return `<div class="card" style="margin-bottom:12px;">
+      <div style="font-weight:700;margin-bottom:7px;color:var(--muted);font-size:12px;">Câu ${i+1}:</div>
+      <div class="word-bank" id="sb-${i}">${sh.map(w=>`<div class="wchip" onclick="placeW(this,${i},'${w.replace(/'/g,"\\'")}' )">${w}</div>`).join('')}</div>
+      <div class="sort-tgt" id="st-${i}" data-ans="${q.answer}"></div>
+      <div style="display:flex;gap:7px;margin-top:8px;">
+        <button class="btn btn-rose" style="font-size:12px;padding:7px 14px;" onclick="checkSort(${i})">✅ Check</button>
+        <button class="btn btn-ghost" style="font-size:12px;padding:7px 14px;" onclick="resetSort(${i})">🔄 Reset</button>
+      </div>
+      <div id="sr-${i}" style="margin-top:7px;"></div>
+    </div>`;
+  }).join('');
+}
+function placeW(el,qi,w){
+  if(el.classList.contains('used')) return;
+  el.classList.add('used');
+  const chip=document.createElement('div');chip.className='placed';chip.textContent=w;
+  chip.onclick=()=>{chip.remove();el.classList.remove('used');};
+  document.getElementById('st-'+qi).appendChild(chip);
+}
+function checkSort(qi){
+  const tgt=document.getElementById('st-'+qi);
+  const placed=Array.from(tgt.querySelectorAll('.placed')).map(c=>c.textContent).join(' ');
+  const ok=placed.replace(/[?.]/g,'').toLowerCase()===tgt.dataset.ans.replace(/[?.]/g,'').toLowerCase();
+  document.getElementById('sr-'+qi).innerHTML=ok
+    ?`<div class="result-msg ok">🎉 Chính xác!</div>`
+    :`<div class="result-msg bad">❌ Đáp án: <em>${tgt.dataset.ans}</em></div>`;
+}
+function resetSort(qi){
+  document.getElementById('st-'+qi).innerHTML='';
+  document.getElementById('sr-'+qi).innerHTML='';
+  document.querySelectorAll(`#sb-${qi} .wchip`).forEach(c=>c.classList.remove('used'));
+}
+
+// ─── QUIZ ───
+const quizData=[
+  {q:'"pretty" thường dùng cho ai?',opts:['Nam giới','Nữ giới / phụ nữ','Cả hai','Trẻ em'],ans:1},
+  {q:'Câu nào ĐÚNG về ngữ pháp?',opts:["She's got straight hairs.","She's got long black hair.","She's got a long black hair.","She's got long black hairs."],ans:1},
+  {q:'"slim" khác "thin" như thế nào?',opts:['slim = thừa cân','slim = lịch sự hơn thin','thin = lịch sự hơn slim','Hai từ hoàn toàn giống nhau'],ans:1},
+  {q:'Từ nào là tính từ TÍCH CỰC?',opts:['selfish','lazy','noisy','reliable'],ans:3},
+  {q:'"What does she look like?" hỏi về điều gì?',opts:['Tính cách','Ngoại hình','Nghề nghiệp','Tuổi tác'],ans:1},
+  {q:'"What is he like?" hỏi về điều gì?',opts:['Ngoại hình','Tuổi tác','Tính cách / con người','Nghề nghiệp'],ans:2},
+  {q:'Từ nào có nghĩa là "đáng tin cậy"?',opts:['sociable','reliable','patient','creative'],ans:1},
+  {q:'"He\'s got broad shoulders" — "broad" có nghĩa là gì?',opts:['Hẹp','Rộng','Cao','Cứng'],ans:1},
+];
+let quizAnswers={};
+function buildQuiz(){
+  quizAnswers={};
+  document.getElementById('quiz-items').innerHTML=quizData.map((q,i)=>
+    `<div class="quiz-item"><div class="quiz-q">${i+1}. ${q.q}</div>
+    <div class="quiz-opts">${q.opts.map((o,oi)=>
+      `<div class="quiz-opt" onclick="answerQuiz(this,${i},${oi},${q.ans})">${String.fromCharCode(65+oi)}. ${o}</div>`
+    ).join('')}</div></div>`).join('');
+  document.getElementById('quiz-total').innerHTML='';
+  document.getElementById('quiz-prog').style.width='0%';
+}
+function answerQuiz(el,qi,oi,correct){
+  if(quizAnswers[qi]!==undefined) return;
+  quizAnswers[qi]=oi;
+  const opts=el.parentElement.querySelectorAll('.quiz-opt');
+  opts.forEach(o=>o.classList.add('disabled'));
+  if(oi===correct) el.classList.add('correct');
+  else{el.classList.add('incorrect');opts[correct].classList.add('correct');}
+  document.getElementById('quiz-prog').style.width=(Object.keys(quizAnswers).length/quizData.length*100)+'%';
+  if(Object.keys(quizAnswers).length===quizData.length){
+    const ok=Object.entries(quizAnswers).filter(([i,v])=>v===quizData[i].ans).length;
+    document.getElementById('quiz-total').innerHTML=
+      `<div class="score-b">🏆 Kết quả: ${ok}/${quizData.length}</div>
+       <button class="btn btn-ghost" style="margin-top:6px;" onclick="buildQuiz()">🔄 Chơi lại</button>`;
+  }
+}
+
+// ─── HOMEWORK ───
+const hw1Data=[
+  {s:"She's got straight ___.",ans:'hair'},
+  {s:'Isabella is very good-___.',ans:'looking'},
+  {s:"Beata's got blonde ___.",ans:'hair'},
+  {s:"Her brother's got very broad ___.",ans:'shoulders'},
+  {s:"Jack's very ___ today — nice suit!",ans:'smart'},
+  {s:'I would say he was medium ___.',ans:'height'},
+  {s:"Charlotte's hair is fair but her brother's is quite ___.",ans:'dark'},
+];
+function buildHw1(){
+  document.getElementById('hw1-qs').innerHTML=hw1Data.map((item,i)=>{
+    const html=item.s.replace('___',`<input class="blank" data-ans="${item.ans}" placeholder="...">`);
+    return `<div class="fill-s" style="font-size:14px;">${i+1}. ${html}</div>`;
+  }).join('');
+}
+function checkHw1(){
+  let ok=0,total=hw1Data.length;
+  document.querySelectorAll('#hw1-qs .blank').forEach(inp=>{
+    const v=inp.value.trim().toLowerCase(),a=inp.dataset.ans.toLowerCase();
+    inp.classList.toggle('ok',v===a); inp.classList.toggle('bad',v!==a);
+    if(v===a) ok++;
+  });
+  document.getElementById('hw1-result').innerHTML=
+    `<div class="result-msg ${ok===total?'ok':'bad'}">${ok===total?'🎉 Tuyệt vời!':'📝 Cố lên!'} Đúng ${ok}/${total}</div>`;
+}
+function resetHw1(){
+  document.querySelectorAll('#hw1-qs .blank').forEach(inp=>{inp.value='';inp.className='blank';});
+  document.getElementById('hw1-result').innerHTML='';
+}
+
+const hw2Data=[
+  {s:'I get very ___ before exams.',ans:'anxious'},
+  {s:'I wish I could paint like your brother; he\'s so ___.',ans:'creative'},
+  {s:"Beata hasn't done anything. She's so ___.",ans:'lazy'},
+  {s:'I always laugh with my cousin — he has a great sense of ___.',ans:'humour'},
+  {s:'If Sarah says she\'ll do it, she will. I ___ her completely.',ans:'trust'},
+  {s:"He'd like to be confident, but it's not part of his ___.",ans:'nature'},
+  {s:'Paola helped me bake cakes; she\'s very ___.',ans:'helpful'},
+];
+function buildHw2(){
+  document.getElementById('hw2-qs').innerHTML=hw2Data.map((item,i)=>{
+    const html=item.s.replace('___',`<input class="blank" data-ans="${item.ans}" placeholder="...">`);
+    return `<div class="fill-s" style="font-size:14px;">${i+1}. ${html}</div>`;
+  }).join('');
+}
+function checkHw2(){
+  let ok=0,total=hw2Data.length;
+  document.querySelectorAll('#hw2-qs .blank').forEach(inp=>{
+    const v=inp.value.trim().toLowerCase(),a=inp.dataset.ans.toLowerCase();
+    inp.classList.toggle('ok',v===a); inp.classList.toggle('bad',v!==a);
+    if(v===a) ok++;
+  });
+  document.getElementById('hw2-result').innerHTML=
+    `<div class="result-msg ${ok===total?'ok':'bad'}">${ok===total?'🎉 Tuyệt vời!':'📝 Cố lên!'} Đúng ${ok}/${total}</div>`;
+}
+function resetHw2(){
+  document.querySelectorAll('#hw2-qs .blank').forEach(inp=>{inp.value='';inp.className='blank';});
+  document.getElementById('hw2-result').innerHTML='';
+}
+function countHwWords(){
+  const t=document.getElementById('hw-writing').value.trim();
+  const c=t?t.split(/\s+/).length:0;
+  const el=document.getElementById('hw-wc');
+  el.textContent=c;
+  el.style.color=(c>=80&&c<=120)?'var(--green)':c>120?'var(--red)':'var(--muted)';
+}
+
+// ─── INIT ───
+buildCelebGrid();
+buildVfc();
+buildVtable(vocabData);
+buildTF();
+buildFillAppear();
+buildFillPerson();
+initMatch();
+buildSort();
+buildQuiz();
+buildHw1();
+buildHw2();
+</script>
+</body>
+</html>
